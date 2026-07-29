@@ -1,0 +1,31 @@
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amsthm,amssymb}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+
+\usepackage{enumitem}
+\usepackage{todonotes}
+\usepackage{comment}
+\PassOptionsToPackage{hyphens}{url}
+\usepackage{hyperref}
+
+\usepackage{soul}
+\usepackage{multirow}
+%Exclude version solutions and include only one of session1 (B.01) or session2 (B.02)
+\usepackage{version}
+\AddToHook{env/solutions/begin}{\color{red}\textbf{Solutions}:}
+\AddToHook{env/marking/begin}{\color{teal}\textbf{Marking}:}
+\includeversion{solutions}
+\includeversion{session2}
+\excludeversion{session1}
+\includeversion{marking}
+
+\usepackage[backend=biber,style=numeric,sorting=anyt,alldates=iso8601]{biblatex} %Custom - biblatex
+
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\rhead{SPISE Camp}
+\lhead{Prof. Mazmudar}
+\lfoot{}
+\rfoot{Page \thepage}

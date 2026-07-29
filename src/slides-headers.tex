@@ -1,0 +1,64 @@
+\documentclass[aspectratio=169,dvipsnames]{beamer}
+\mode<presentation>{
+    \setbeamercovered{again covered={\opaqueness<1-13>{30}}}
+}
+\usetheme[numbering=fraction,progressbar=foot]{metropolis}
+\usepackage{appendixnumberbeamer}
+\usecolortheme{metropolis}
+\newcommand{\themename}{\textbf{\textsc{metropolis}}\xspace}
+\setbeamerfont{itemize/enumerate subbody}{size=\normalsize} %to set the body size
+\setbeamertemplate{section in toc}[sections numbered]
+\setbeamertemplate{subsection in toc}[subsections numbered]
+
+%For notes.
+\usepackage{pgfpages}
+%\setbeameroption{show only notes}
+%\setbeameroption{show notes on second screen=left}
+%\setbeamertemplate{note page}[default]
+\urlstyle{same}
+
+\usepackage{listings}
+\usepackage{minted}
+\newmintedfile{json}{linenos=true, numbersep=4pt, xleftmargin=0.5em, autogobble,escapeinside=!!}
+%Problem: The strings for the keys ("pii_compliant") etc. are processed as strings, not as keys, unless we put a colon afterwards. Maybe try to use a different style for the Pygments lexer - see S4.4 in minted package docs. Maybe try to set Minted to drop the last character that Pygments outputs. 
+\newmintinline{json}{}
+\usepackage{fontawesome}
+\usepackage{soul}
+
+\usepackage{comment}
+\usepackage{tikz}
+\usepackage{msc}
+\usepackage{hyperref}
+\usepackage{mdframed}
+\usepackage{url}
+\setlength{\instdist}{2.7cm}
+\setlength{\leftnamedist}{-10cm}
+\setlength{\actionwidth}{5cm}
+\setlength{\levelheight}{0.6cm}
+\setlength{\envinstdist}{.8\envinstdist}
+\usepackage{amsmath}
+\usepackage{array, hhline}
+\newcommand{\sectionslide}[1]{ \frame{\begin{center}\Large #1 \end{center}} \large}
+\newcommand{\mycustomfigure}[3]{\begin{tikzpicture}[remember picture,overlay]\node[at=(current page.center)] {\includegraphics[keepaspectratio,#2,#3]{#1}};\end{tikzpicture}}
+\newcommand{\mycustomfigureframe}[1]{\begin{frame}{Title}\mycustomfigure{#1}{width=\paperwidth}{height=0.9\paperheight}\end{frame}}
+\newcommand{\todo}[1]{\textcolor{teal}{TODO: #1}\PackageWarning{TODO:}{#1!}}
+\usepackage{tabularx}
+%\definecolor{myLightBrown}{HTML}{EB811B}
+%\newcommand{\emphcolor}[1]{{\color{myLightBrown}\textbf{#1}}}
+\newcommand{\emphcolor}[1]{{\textbf{\alert{#1}}}}
+\beamerdefaultoverlayspecification{<+->}
+
+\usepackage[backend=biber,style=numeric,sorting=anyt,alldates=iso8601]{biblatex} %Custom - biblatex
+\addbibresource{./refs.bib}
+\setcounter{biburlnumpenalty}{100}
+\setcounter{biburlucpenalty}{100}
+\setcounter{biburllcpenalty}{100}
+\tolerance=9000
+%% Current section
+%\AtBeginSection[ ]
+%{
+%    \begin{frame}{Outline}
+%        \tableofcontents[currentsection]
+%    \end{frame}
+%}
+%%%%%%%%%%%%%%%%%%%%%%% BEAMER %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
