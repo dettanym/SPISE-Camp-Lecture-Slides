@@ -1,0 +1,152 @@
+    \begin{frame}{Data releases}
+        \begin{itemize}
+            \item Publishing data by a one-time upload.
+            \item Analysts can do computations on the published data.
+            \item Data aggregation and linking: Data released from different sources can be combined together.
+        \end{itemize}
+        \note{So now let's change gears and look at data releases. Data releases involve publishing data through a one-time upload. Analysts can then do computations on the published data, but they cannot ask new queries about it. The data inference problem still applies to this non-interactive case.
+        The analyst can combine data released from different sources together. We'll look at these concepts of data aggregation and linking further.
+        }
+    \end{frame}
+
+    \begin{frame}{Data aggregation }
+        \begin{itemize}
+            \item Use publicly available data, e.g. census data, regional records.
+            \item Buy data records from a data broker at a low price.
+            \item Governments can also do steps a, b and share their dossiers with each other.
+            \item Large companies may aggregate information about their customers.
+        \end{itemize}
+        \note<1>{Data aggregation appears outside confines of the DBMS. So, data aggregation and linking also apply to data that is disclosed to an analyst through interactive SQL queries. That is, an analyst might learn something about some users through other sources and combine it or link it with this query output. So, traditional access control mechanisms cannot prevent the analyst from doing data aggregation.}
+        \note<2>{Data from many different sources can be aggregated together. One can use publicly available data, such as census data or regional records. Data brokers sell users' data at cheap prices.
+        Governments can also do any of these two steps, with or without warrants, and share data about each others' citizens. For example, NSA went to AT\&T, got a DB of all calls made, even though the content requires a warrant.
+        Large companies might aggregate different types of information about their customers. They may do this by collecting data across different services or through data sharing agreements, mergers and acquisitions with other companies. For example, Google collects users' location data from the phone, and since it acquired Fitbit, it also obtained users' collected health data and so on.
+        }
+    \end{frame}
+
+
+    \begin{frame}
+        \frametitle{Anonymity fail 3: Massachusetts Insurance Health Records.}
+        \fontsize{14}{1}
+        {	\begin{itemize}
+                 \item<1-> Massachusetts' Group Insurance Commission released ``anonymized'' health records
+                 \item<1-> Record format: [ZIP codes, gender, date of birth, health information] (No names).
+                 \item<2-> Massachusetts' voter registration lists contain these three identifiers plus individuals' names.
+                 \item<3-> We can aggregate voter registration lists and these health records, and re-identify patients by linking, using these three identifiers.
+                 \item<3-> 87\% of U.S. population can be uniquely identified using these identifiers.
+        \end{itemize}
+        }
+        \note<1>{Massachusetts' Group Insurance Commission released supposedly ``anonymized'' health records. These records omitted individuals' names, but included their ZIP codes, gender, and date of birth and health information. About 7,500 people live in an average zip code.  }
+        \note<2>{Publicly available Massachusetts' voter registration lists include these three identifiers plus individuals' names.}
+        \note<3>{So, we can take these three identifiers together as a verinym and link the voter registration list and the health records. In general, about 87\% of U.S. population can be uniquely identified based on the ZIP codes, gender and date of birth. This is another example of a supposedly private data release gone wrong.}
+    \end{frame}
+
+    \begin{frame} {Lessons from anonymity fails in private data releases}
+        \begin{enumerate}
+            \item<1-> Datasets included data that was useful for research (primary data), as well as some identifiers (``quasi-identifiers'').
+            \item<2-> \emph{``Quasi-identifiers''} can be used to link data across multiple records in the same dataset (NYC Taxi dataset or AOL search data) or across different datasets (Massachusetts case).
+            \item<3-> \emph{Background knowledge} relating to the primary data, can be used to further de-anonymize records.
+        \end{enumerate}
+        \note<1>{So what did we learn from these data releases? Well, first some info about their format. These datasets contained data that was useful for research/statistical purposes, such as trip pick-up/drop-off times, the content of search queries or health diagnoses.
+        Let's refer to this data as the primary data of the dataset.
+        The datasets often attached one or more identifiers to each record, we'll call these the quasi-identifiers.
+        }
+        \note<2>{
+            In the AOL search data, the quasi-identifier was a random number. In the NYC data set, we had two quasi-identifiers: the hashed medallion and license numbers. In the Massachusetts insurance commission release, the tuple given by the ZIP code, gender and date-of-birth served as a quasi-identifier. These  quasi-identifiers are simply numbers that can be used to link data across multiple records.
+            These records may be within the same data set --- so across trip logs in the NYC Taxi dataset or across search queries in the AOL search data. Records can also be linked across different datasets, as we saw in the Massachusetts case, with the Insurance Commissions' released health data as one dataset and the voter registration lists as another dataset.
+        }
+        \note<3>{Finally, we've seen how background knowledge in relation to the primary data can be found from publicly available sources.
+        So, we can get more information from the internet about the content of the AOL search queries or the pick-up \& drop-off times and locations.
+        Ultimately, this background knowledge can be used to further de-anonymize records entirely and link them to specific people. }
+    \end{frame}
+
+
+    \begin{frame}{Prevent anonymity fails \& privacy/utility tradeoff}
+        \begin{itemize}
+            \item<1-> Quasi-identifiers:
+            \begin{itemize}
+                \item<2-> Reduce granularity to \emph{deter} linking: e.g. year instead of DOB, only first couple digits of zip code. Increases anonymity set.
+                \item<3-> Remove attribute(s) to \emph{prevent} linking altogether: e.g. no random number in AOL dataset or no medallion/license number in NYC taxi dataset. Will reduce utility of the dataset.
+            \end{itemize}
+        \end{itemize}
+        \note<1>{So let's now think about what can be done about each type of data in these data releases.}
+        \note<2>{For quasi-identifiers, we could reduce the granularity of IDs. So as an example, since the Massacchussets health data records are linked to the voter registration lists via the combination of the zip code, gender and DOB, we could reduce the granularity of these parameters. Doing so will increase the set of people with the same zip code prefix or year of birth. For the NYC search trip data: all medallion or license numbers that were $n$ digits long now become some $n-m$ digits long, so you might have trip records that fall under the same identifier now, possibly frustrating attempts to de-anonymize drivers. Similarly, assigning shorter identifiers to the AOL search data logs will result in multiple users' histories being tied together. }
+        \note<3>{
+            Second, we may want to remove attributes to prevent linking altogether. So for example, we may remove the gender attribute in the health data or the random ID number in the AOL dataset or the medallion \& license numbers in NYC taxi dataset. This now means that different trips by the same taxi can no longer be linked together and so some useful statistics like average number of trips made by a taxi in a day, cannot be computed from the raw data. In general, the utility of the data will be reduced by this technique.
+        }
+    \end{frame}
+
+    \begin{frame}
+        \frametitle{$k$-anonymity}
+        \begin{enumerate}
+            \item<1-> Pre-processing quasi-identifiers to deter data linking.
+            \begin{itemize}
+                \item<4-> Remove gender altogether.
+                \item<4-> Reduce granularity of ZIP code and date of birth.
+            \end{itemize}
+            \item<2-> $k$-anonymity: Ensure that for each published record, we publish at least $k-1$ other records with the same quasi-identifier (where $k \geq 2$).
+            \item<3-> This constraint ensures that any person who satisfies a given quasi-identifier could correspond to any one of the $k$ records with the same quasi-identifier.
+%	 	\item<3-> Assumption: there is only one record for each individual.
+        \end{enumerate}
+        \note<1>{So, for our database privacy techniques let's start with the simplest one --- $k$-anonymity. 	Here, we start with pre-processing our quasi-identifiers to deter linking, using the two techniques we discussed earlier.
+        }
+        \note<2>{
+            The $k$-anonymity constraint is as follows. Ensure that for each published record, we publish at least $k-1$ other records that include the same quasi-identifier, where k is greater than or equal to 2. We'll see an example of this constraint being applied soon.
+        }
+        \note<3>{
+            The \emph{purpose} of this constraint is to ensure that any person who satisfies a given quasi-identifier could correspond to any one of the $k$ records with the same quasi-identifier.
+        }
+        \note<4>{
+            Let's go back to our example of the Massachusetts health records.
+            We first pre-process that dataset to remove gender altogether and reduce the granularity of ZIP code and date of birth. So our quasi-identifiers now consist of the decade-of-birth and the first three zip code characters.
+        }
+    \end{frame}
+
+    \begin{frame}
+        \frametitle{$k$-anonymity example}
+        \begin{center}
+            A 3-anonymized table\\~
+        \end{center}
+        \input{m6-k-anonymity-table-political.tex}
+        \note{Under the constraint of $k$-anonymity with $k=3$ or 3-anonymity, the published dataset would look like the one on this slide. This table is sorted, so that all records with the same quasi-identifier, are grouped together. You might find it helpful to sort the data by the quasi-identifier in order to identify whether $k$-anonymity is being met and in case it is, determine what value of $k$. We can see that for each decade-of-birth and zip code prefix, there are three records and this is why this small dataset is 3-anonymous. Note that here, we're considering political party affiliation as the primary data or the sensitive attribute, instead of health diagnoses.
+        }
+    \end{frame}
+
+    \begin{frame}
+        \frametitle{$k$-anonymity --- homogeneity attack}
+        \onslide<2->{\input{m6-k-anonymity-table-political.tex}}
+        %Note: There is a different file: m6-k-anonymity-table-health.tex that includes the anonymity table with health data. I didn't include it this time as the assignment (which was prepared already) had health data too. There is a version with $\ell$-diversity too m6-ell-diverse-table-health.tex for the health data.
+        \begin{itemize}
+            \item Homogeneity attack: For a given quasi-identifier value, all other data values are identical.
+            \begin{itemize}
+                %If you know Bob (902**,1965-*-*) is in the table, then	Bob has cancer.
+                \item<2-> If you know Alice (N1C** , 196*-*-*) is in the table, then
+                Alice has voted for the Green Party.
+            \end{itemize}
+        \end{itemize}
+        \note<1>{
+            $k$-anonymity is also vulnerable to attacks that attempt to deanonymize individuals.
+            So, for example, if for a given quasi-identifier value, all other data values are identical, then the attacker can be certain that irrespective of which record corresponds to which person, we know that all people with that identifier have the same data values.
+        }
+        \note<2>{
+            In our example, we can see that the first three records, all of whom have the same quasi-identifier, have the same party affiliation. So now, suppose that we have some background knowledge about Alice: that Alice's quasi-identifier is N1C for the zip code and 1960's for the decade of birth. And we know that Alice's data is in this dataset, that is, Alice is one of the three people with that quasi-identifier. Using this information, we can conclude that Alice is affiliated with the green party. It doesn't matter which one of the three records corresponds to her; we know her sensitive data, just because all records have the same value for their sensitive data. In other word all records are homogenous when considering the sensitive attribute value. So, this is known as a homogeneity attack.
+        }
+    \end{frame}
+
+    \begin{frame}
+        \frametitle{$k$-anonymity --- background knowledge attack}
+        \onslide<2->{\input{m6-k-anonymity-table-political.tex}}
+        \begin{itemize}
+            \item Background knowledge attack: For a given quasi-identifier value, other data values are distinct, but you know some background information to rule out many of them.
+            \begin{itemize}
+                %If you know Dave (9043*,195*-*-*) is in the table, and that his risk for heart disease is very low, then Dave has cancer.
+                \item<2-> If you know Bob (G0A*, 197*-*-*) is in the table, and
+                that he definitely doesn't like the LP or GP, then Bob has voted for the CP.
+            \end{itemize}
+        \end{itemize}
+        \note<1>{
+            Let us consider another attack, known as the background knowledge attack. In this case, for a given quasi-identifier value, other data values are distinct, so the homogeneity attack does not apply.
+            However, suppose an attacker has some background information to rule out many of these sensitive values. So, let's go back to our example.}
+        \note<2>{
+            Again, like in the homogeneity attack, you know that Bob's data is in this dataset and you also know Bob's quasi-identifier, which is G0A for the zip code prefix and 1970s for the decade of birth. Now, unlike the homogeneity attack, you have some extra info: from Bob's Facebook posts, you know that Bob does not like the liberals or the Green Party. This is the ``background knowledge'' part of this attack. With this information, you can rule out the two records with these values for the party affiliation and you can deduce that he's voted for the Conservative Party. This is an example of the background knowledge attack.
+        }
+    \end{frame} 
