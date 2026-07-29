@@ -85,7 +85,7 @@
     }
 \end{frame}
 
-
+\section*{Anonymity fails}
 
 \begin{frame}
     \frametitle{Anonymity fail: Massachusetts Insurance Health Records.}
@@ -93,13 +93,28 @@
              \item Massachusetts Group Insurance Commission released ``anonymized'' health records
              \item Record format: [ZIP codes, gender, date of birth, health information] (No names).
              \item Massachusetts voter registration lists contain these three identifiers plus individuals' names.
-             \item We can aggregate voter registration lists and these health records, and re-identify patients by linking, using these three identifiers.
-             \item 87\% of U.S. population can be uniquely identified using these identifiers.
     \end{itemize}
     }
-    \note<1>{Massachusetts' Group Insurance Commission released supposedly ``anonymized'' health records. These records omitted individuals' names, but included their ZIP codes, gender, and date of birth and health information. About 7,500 people live in an average zip code.  }
-    \note<2>{Publicly available Massachusetts' voter registration lists include these three identifiers plus people's names.}
-    \note<3>{So, we can take these three identifiers together as a verinym and link the voter registration list and the health records. In general, about 87\% of U.S. population can be uniquely identified based on the ZIP codes, gender and date of birth. This is another example of a supposedly private data release gone wrong.}
+    \note<1>{Massachusetts' Group Insurance Commission released supposedly ``anonymized'' health records.}\note<2>{ These records omitted individuals' names, but included their ZIP codes, gender, and date of birth and health information. About 7,500 people live in an average zip code.  }
+    \note<3>{Publicly available Massachusetts' voter registration lists include these three identifiers plus people's names.}
+\end{frame}
+
+\begin{frame}{Anonymity fail: Massachusetts Insurance Health Records.}
+    \begin{center}\includegraphics[scale=0.2]{massachusets-governor-attack.png}\end{center}
+\end{frame}
+
+\begin{frame}
+    \frametitle{Anonymity fail: Massachusetts Insurance Health Records.}
+    {	\begin{itemize}
+             \item<1-> Massachusetts Group Insurance Commission released ``anonymized'' health records
+             \item<1-> Record format: [ZIP codes, gender, date of birth, health information] (No names).
+             \item<1-> Massachusetts voter registration lists contain these three identifiers plus individuals' names.
+             \item<2-> We can aggregate voter registration lists and these health records, and re-identify patients by linking, using these three identifiers.
+             \item<3-> 87\% of U.S. population can be uniquely identified using these identifiers.
+    \end{itemize}
+    }
+    \note<2>{So, we can take these three identifiers together as a verinym and link the voter registration list and the health records.}
+    \note<3>{In general, about 87\% of U.S. population can be uniquely identified based on the ZIP codes, gender and date of birth. This is another example of a supposedly private data release gone wrong.}
 \end{frame}
 
 \begin{frame} {Lessons from anonymity fails in private data releases}
@@ -137,6 +152,7 @@
     }
 \end{frame}
 
+\section*{$k$-anonymity}
 \begin{frame}
     \frametitle{$k$-anonymity}
     \begin{enumerate}
