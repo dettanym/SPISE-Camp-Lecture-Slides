@@ -1,0 +1,171 @@
+\documentclass[12pt]{article}
+\input{ex-headers}
+\chead{\textbf{Data anonymization and privacy}}
+
+\begin{document}
+\section*{Naive Anonymization}
+
+The Local Health Region decides to publish an email communication graph to show how various departments are interacting with each other.
+To preserve anonymity they make sure to remove all employee names and instead assign an ID to each node.
+The graph they released is shown below.
+\begin{center}
+    \includegraphics*[scale=0.75]{Relation_graph.png}
+\end{center}
+
+As we have seen from examples in class, naive anonymization techniques such at this are not robust to background information.
+\begin{enumerate}
+    \item[(a)] Assume it is well known around the office that Alice emails \textit{only} four of her colleagues, including Cathy and Robert. It is also known that Bob only ever emails Cathy, Robert and Dave. Cathy emails more people than Robert.
+    Using this knowledge can you reveal the identities of Alice, Bob, Cathy, Robert, and Dave? If so, list their identities and if not explain why.\\
+    \begin{solutions}
+        Alice = 5, Bob = 6, Cathy = 4, Robert = 7, Dave = 1.
+        There are only two nodes of degree four, which are 4 and 5, either of which can be Alice. It is also known that there must be someone (Bob) who does not interact with Alice, who has a degree of three. This is only possible if Alice is node 5. Bob must interact with two nodes connected to node 5, and thus can only be node 6. Either 4 or 7 can be Cathy or Robert, but since Cathy emails more people, Cathy is node 4, and Robert is 7. Dave is thus at node 1.
+        \textbf{Marking Scheme: } $0.5$ marks per correct name.
+    \end{solutions}
+\end{enumerate}
+
+\section*{Linear perturbation}
+The Health Region decides that they should publish even more information. This time they wish to publish the number of emails sent by each person in the office.
+They use the same IDs as in part (a), instead of people's names.
+They apply a linear function: $y=mx + b$, where $x$ is the original number of emails for a particular person, and $y$ is the published number of emails for that person. They hope that keeping the values of $m$ and $b$ secret will prevent attackers from guessing the original number of emails for each person.
+They publish the table below. 
+\begin{center}
+    \begin{tabular}{|l|l|}
+        \hline
+        ID & Number of Emails \\ \hline
+        1  & 44              \\
+        2  & 37          \\
+        3  & 48          \\
+        4  & 43             \\
+        5  & 70             \\
+        6  & 30             \\
+        7  & 57             \\
+        8  & 62               \\ \hline
+    \end{tabular}
+\end{center}
+
+\begin{enumerate}
+    \item[(b)] Alice and Bob team up to see if they can break this anonymization.
+    Suppose Alice knows her true email count is $94$ and Bob knows his is $14$. Using this information (and their published counts that you identified in the previous part), compute the values of $m$ and $b$. Then, fill in the table below. \\
+    \begin{center}
+                      \begin{tabular}{|l|l|l|}
+                          \hline
+                          ID & Number of Emails & Actual Number of Emails \\ \hline
+                          1  & 44               & ??                      \\
+                          2  & 37               & ??                      \\
+                          3  & 48               & ??                      \\
+                          4  & 43               & ??                      \\
+                          5  & 70              & ??                      \\
+                          6  & 30               & ??                      \\
+                          7  & 57               & ??                      \\
+                          8  & 62               & ??                      \\ \hline
+                      \end{tabular}
+    \end{center}
+
+
+    \begin{solutions}
+        From the previous question we know Alice is ID 5 and Bob is ID 6. We now have 2 coordinates so can determine the perturbation equation.
+        Recall slope of a line is $m=\frac{y_2-y_1}{x_2-x_1}= \frac{70-30}{94-14} =0.5$.
+        Then the formula for a line is $y=mx+b=0.5x+b$ substituting either of the points gives that $b = 23$.
+        Thus, the secret perturbation was $y=0.5x+23$ applying the inverse $x=(y-23)/0.5$  we get the true table below.
+        \begin{center}
+            \begin{tabular}{|l|l|l|}
+                \hline
+                ID & Number of Emails & Actual Number of Emails \\ \hline
+                1  & 44               & 42                      \\
+                2  & 37               & 28                      \\
+                3  & 48               & 50                      \\
+                4  & 43               & 40                      \\
+                5  & 70              & 94                      \\
+                6  & 30               & 14                      \\
+                7  & 57               & 68                      \\
+                8  & 62               & 78                      \\ \hline
+            \end{tabular}
+        \end{center}
+        \textbf{Marking Scheme: } 1 mark for correct description. 0.5 marks for correct values of m, b and 1 mark for the original number of emails. If some of the original numbers are wrong, half a mark can be given.
+        \textbf{note} for future iterations, decouple this from part (a) by changing the IDs and providing the ID of alice and bob. This prevents students who did not get part (a) right from not attempting part b.
+    \end{solutions}
+\end{enumerate}
+
+\section*{k-anonymity}
+The Health Region decides they are going to use try and use $k$-anonymity to publish any data in the future.
+They decide to publish an anonymized table of the various diagnoses for a specific clinic on a specific day.
+The following table was published on June 3rd for the ABC clinic.
+
+\begin{center}
+    \begin{tabular}{|l|l|l|l|l|}
+        \hline
+        Name & Age       & Zip Code & Birth Country & Diagnosis     \\ \hline
+        *    & $\geq$ 60 & K0G*     & Japan         & Dementia        \\
+        *    & 2*        & N2L*     & France        & Cancer        \\
+        *    & 3*        & L6A*     & Canada        & Hepatitis     \\
+        *    & 3*        & L6A*     & Canada        & Heart Disease \\
+        *    & $\geq$ 60 & K0G*     & Japan         & Cancer        \\
+        *    & 3*        & L6A*     & Canada        & Liver failure \\
+        *    & 3*        & L6A*     & Canada        & Broken Leg    \\
+        *    & $\geq$ 60 & K0G*     & Japan         & Hang Nail     \\
+        *    & 2*        & N2L*     & France        & Heart Disease \\
+        *    & $\geq$ 60 & K0G*     & Japan         & Cancer        \\
+        *    & 2*        & N2L*     & France        & Psoriasis        \\
+        *    & 2*        & N2L*     & France        & Flu           \\ \hline
+    \end{tabular}
+\end{center}
+\begin{enumerate}
+
+    \item[(c)] 
+    Is the above table $k$-anonymous? If yes, please explain and provide a value for $k$. If not, explain how the table violates the definition of $k$-anonymity. \textbf{Hint:} You may consider sorting the table.\\
+
+    \begin{solutions}
+        After sorting the table below, it is clear that it is 4-anonymous since atleast 4 records share the same quasi-identifiers.
+
+        \begin{center}
+            \begin{tabular}{|l|l|l|l|l|}
+                \hline
+                Name & Age       & Zip Code & Birth Country & Diagnosis     \\ \hline
+                *    & 2*        & N2L*     & France        & Heart Disease \\
+                *    & 2*        & N2L*     & France        & Flu           \\
+                *    & 2*        & N2L*     & France        & Cancer        \\
+                *    & 2*        & N2L*     & France        & Psoriasis        \\
+                *    & 3*        & L6A*     & Canada        & Broken Leg    \\
+                *    & 3*        & L6A*     & Canada        & Hepatitis     \\
+                *    & 3*        & L6A*     & Canada        & Heart Disease \\
+                *    & 3*        & L6A*     & Canada        & Liver failure \\
+                *    & $\geq$ 60 & K0G*     & Japan         & Cancer        \\
+                *    & $\geq$ 60 & K0G*     & Japan         & Hang Nail     \\
+                *    & $\geq$ 60 & K0G*     & Japan         & Cancer        \\
+                *    & $\geq$ 60 & K0G*     & Japan         & Dementia        \\\hline
+            \end{tabular}
+        \end{center}
+        \textbf{Marking Scheme: }One mark for correctly identifying that it is 4-anonymous. One mark for explanation
+    \end{solutions}
+\end{enumerate}
+
+\section*{Background knowledge} 
+The following table is published on June 11th. 
+
+\begin{center}
+    \begin{tabular}{|l|l|l|l|l|}
+        \hline
+        Name & Age       & Zip Code & Birth Country & Diagnosis       \\ \hline
+        *    & $\geq$ 50 & K4A*     & Germany         & Broken Hip      \\
+        *    & 3*        & L6A*     & Canada        & Broken Hip   \\
+        *    & 2*        & N2L*     & France        & Strep throat \\
+      *    & $\geq$ 50 & K4A*     & Germany         & Heart Disease   \\
+        *    & 2*        & N2L*     & France        & Viral Infection \\
+        *    & 2*        & N2L*     & France        & Cancer            \\
+        *    & 3*        & L6A*     & Canada        & Heart Disease   \\
+        *    & $\geq$ 50 & K4A*     & Germany         & Cancer          \\
+        *    & 3*        & L6A*     & Canada        & Stroke          \\
+        *    & 2*        & N2L*     & France        & Cancer          \\
+        *    & $\geq$ 50 & K4A*     & Germany         & Stroke          \\
+        *    & 3*        & L6A*     & Canada        & Shingles        \\ \hline
+    \end{tabular}
+\end{center}
+
+\begin{enumerate}
+     \item[(d)] 
+    Suppose Tim is a taxi driver and took a patient, Matt, to the clinic on both June 3rd and 11th. Tim knows Matt is about 35 years old. Upon chatting with him he learns that he is Canadian. He picks him up from a house with a postal code L6A-6G6 both days. If Tim sees both the June 3rd and June 11th tables, what can Tim learn about Matt's health conditions?\\
+    \begin{solutions}
+        Tim can learn the sensitive attribute that Matt has heart disease.
+    \end{solutions}
+\end{enumerate}
+\end{document}
